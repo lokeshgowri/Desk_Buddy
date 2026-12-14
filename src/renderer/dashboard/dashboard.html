@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: file:">
+  <title>Desk Buddy</title>
+  <link rel="stylesheet" href="../../../node_modules/@fontsource/zen-maru-gothic/latin-400.css">
+  <link rel="stylesheet" href="../../../node_modules/@fontsource/zen-maru-gothic/latin-500.css">
+  <link rel="stylesheet" href="../../../node_modules/@fontsource/zen-maru-gothic/latin-700.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="../shared/characters/walker.css">
+  <link rel="stylesheet" href="../shared/characters/mochi.css">
+  <link rel="stylesheet" href="../shared/characters/custom.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="app">
+  <!-- ===== sidebar ===== -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mochi" id="brand-mochi"></div>
+      <div>
+        <div class="brand-name" data-bind="buddyName">Buddy</div>
+        <div class="brand-sub">Desk Buddy</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Sections">
+      <button class="nav-btn active" data-tab="today" type="button"><span class="nav-ico ico-sun"></span>Today</button>
+      <button class="nav-btn" data-tab="reminders" type="button"><span class="nav-ico ico-bell"></span>Reminders</button>
+      <button class="nav-btn" data-tab="events" type="button"><span class="nav-ico ico-gift"></span>Special days</button>
+      <button class="nav-btn" data-tab="settings" type="button"><span class="nav-ico ico-gear"></span>Settings</button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="status" id="status"><span class="status-dot"></span><span id="status-text">Watching over you</span></div>
+      <div class="pause-row" id="pause-row">
+        <button class="btn small ghost" data-pause="30" type="button">Pause 30m</button>
+        <button class="btn small ghost" data-pause="60" type="button">1h</button>
+        <button class="btn small ghost" data-pause="tomorrow" type="button">Rest of day</button>
+      </div>
+      <button class="btn small" id="resume" type="button" hidden>Resume reminders</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ===== hero ===== -->
+    <header class="hero">
+      <div class="clouds" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
+      <svg class="hills" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,70 C160,20 300,90 470,55 C640,20 780,80 1000,40 L1000,120 L0,120 Z" fill="#cfe7b8"/>
+        <path d="M0,95 C200,60 360,110 560,85 C760,60 860,100 1000,80 L1000,120 L0,120 Z" fill="#a9d48b"/>
+      </svg>
+      <div class="hero-text">
+        <h1 id="greeting">Hello!</h1>
+        <p id="summary">Loading your day…</p>
+      </div>
+      <div class="hero-mochi" id="hero-mochi" title="Poke me!"></div>
+    </header>
+
+    <!-- ===== today ===== -->
+    <section class="panel" data-panel="today">
+      <div class="tiles">
+        <article class="tile">
+          <div class="tile-label">Screen time today</div>
+          <div class="tile-value" id="t-screen">0m</div>
+          <div class="meter" id="t-screen-meter"><span></span></div>
+          <div class="tile-sub" id="t-screen-sub">of 8h daily limit</div>
+        </article>
+        <article class="tile">
+          <div class="tile-label">Water</div>
+          <div class="tile-value"><span id="t-water">0</span><span class="of" id="t-water-goal"> / 8 glasses</span></div>
+          <div class="cups" id="t-cups" aria-hidden="true"></div>
+          <div class="water-btns">
+            <button class="btn small ghost" id="water-minus" type="button" aria-label="Remove a glass">−</button>
+            <button class="btn small" id="water-plus" type="button">+ I drank a glass</button>
+          </div>
+        </article>
+        <article class="tile">
+          <div class="tile-label">Current stretch</div>
+          <div class="tile-value" id="t-stretch">0m</div>
+          <div class="tile-sub" id="t-stretch-sub">Break due soon</div>
+        </article>
+        <article class="tile">
+          <div class="tile-label">Breaks taken</div>
+          <div class="tile-value" id="t-breaks">0</div>
+          <div class="tile-sub" id="t-breaks-sub">Longest stretch 0m</div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card span-2">
+          <div class="card-head">
+            <h2>Screen time by hour</h2>
+            <span class="card-hint">Today, minutes per hour</span>
+          </div>
+          <div class="chart" id="chart-hours"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Top apps today</h2>
+            <span class="card-hint" id="current-app"></span>
+          </div>
+          <div class="barlist" id="chart-apps"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Last 7 days</h2>
+            <span class="card-hint">Hours on screen</span>
+          </div>
+          <div class="chart" id="chart-week"></div>
+        </article>
+
+        <article class="card span-2">
+          <div class="card-head"><h2>Coming up</h2></div>
+          <ul class="upnext" id="upnext"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== reminders ===== -->
+    <section class="panel" data-panel="reminders" hidden>
+      <p class="panel-intro">Your buddy only walks in while you're at the computer, and only during your active hours (Settings).</p>
+      <div class="grid-2">
+        <article class="card remind-card">
+          <div class="remind-head">
+            <span class="remind-ico ico-water"></span>
+            <h2>Drink water</h2>
+            <input type="checkbox" class="toggle" role="switch" aria-label="Water reminders" data-setting="water.enabled">
+          </div>
+          <label class="field">Remind me every <input type="number" min="5" max="240" data-setting="water.everyMinutes"> minutes</label>
+          <label class="field">Daily goal <input type="number" min="1" max="30" data-setting="water.dailyGoal"> glasses</label>
+          <button class="btn small ghost preview" data-preview="water" type="button">Preview</button>
+        </article>
+
+        <article class="card remind-card">
+          <div class="remind-head">
+            <span class="remind-ico ico-stretch"></span>
+            <h2>Take a break</h2>
+            <input type="checkbox" class="toggle" role="switch" aria-label="Break reminders" data-setting="breaks.enabled">
+          </div>
+          <label class="field">After <input type="number" min="10" max="240" data-setting="breaks.afterMinutes"> minutes of non-stop screen time</label>
+          <label class="field">A break means <input type="number" min="1" max="60" data-setting="breaks.lengthMinutes"> minutes away</label>
+          <button class="btn small ghost preview" data-preview="break" type="button">Preview</button>
+        </article>
+
+        <article class="card remind-card">
+          <div class="remind-head">
+            <span class="remind-ico ico-lunch"></span>
+            <h2>Lunch</h2>
+            <input type="checkbox" class="toggle" role="switch" aria-label="Lunch reminder" data-setting="lunch.enabled">
+          </div>
+          <label class="field">Lunch at <input type="time" data-setting="lunch.time"></label>
+          <p class="field-hint">If you're busy, snooze it. After 2½ hours your buddy lets it go for the day.</p>
+          <button class="btn small ghost preview" data-preview="lunch" type="button">Preview</button>
+        </article>
+
+        <article class="card remind-card">
+          <div class="remind-head">
+            <span class="remind-ico ico-moon"></span>
+            <h2>Screen-time limit</h2>
+            <input type="checkbox" class="toggle" role="switch" aria-label="Screen-time limit warning" data-setting="screenTime.warnOnLimit">
+          </div>
+          <label class="field">Tell me when I pass <input type="number" min="1" max="18" data-setting="screenTime.dailyLimitHours"> hours a day</label>
+          <label class="field">I'm "away" after <input type="number" min="30" max="900" step="10" data-setting="screenTime.idleSeconds"> seconds without mouse or keyboard</label>
+          <button class="btn small ghost preview" data-preview="screenLimit" type="button">Preview</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== events ===== -->
+    <section class="panel" data-panel="events" hidden>
+      <div class="events-layout">
+        <article class="card">
+          <div class="card-head"><h2 id="event-form-title">Add a special day</h2></div>
+          <form id="event-form" class="event-form" autocomplete="off">
+            <input type="hidden" name="id">
+            <label class="stack">Name<input name="title" maxlength="80" placeholder="e.g. Mom's birthday" required></label>
+            <div class="row-2">
+              <label class="stack">Kind
+                <select name="kind">
+                  <option value="birthday">Birthday</option>
+                  <option value="anniversary">Anniversary</option>
+                  <option value="meeting">Meeting</option>
+                  <option value="holiday">Holiday</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label class="stack">Repeats
+                <select name="repeat">
+                  <option value="none">Doesn't repeat</option>
+                  <option value="weekly">Every week</option>
+                  <option value="monthly">Every month</option>
+                  <option value="yearly">Every year</option>
+                </select>
+              </label>
+            </div>
+            <div class="row-2">
+              <label class="stack">Date<input type="date" name="date" required></label>
+              <label class="stack">Remind me at<input type="time" name="time"></label>
+            </div>
+            <label class="check"><input type="checkbox" name="dayBefore"> Also remind me the day before</label>
+            <label class="stack"><span>Note <span class="opt">(optional)</span></span><input name="note" maxlength="200" placeholder="e.g. Buy flowers"></label>
+            <p class="form-error" id="event-error" role="alert"></p>
+            <div class="form-btns">
+              <button class="btn primary" type="submit" id="event-save">Save special day</button>
+              <button class="btn ghost" type="button" id="event-cancel" hidden>Cancel</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h2>Your special days</h2><span class="card-hint" id="event-count"></span></div>
+          <ul class="event-list" id="event-list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== settings ===== -->
+    <section class="panel" data-panel="settings" hidden>
+      <div class="grid-2">
+        <article class="card settings-card">
+          <h2>Your buddy</h2>
+          <label class="field">Character
+            <select data-setting="character">
+              <option value="custom">You (realistic, from your photo)</option>
+              <option value="walker">Drawn hoodie buddy</option>
+              <option value="mochi">Mochi the forest spirit</option>
+            </select>
+          </label>
+          <div class="field">
+            <button class="btn small" id="choose-image" type="button">Choose my picture…</button>
+            <span class="opt" id="custom-status"></span>
+          </div>
+          <p class="field-hint">For a realistic buddy, pick a full-length photo of yourself (JPG or PNG): the app can remove the background for you. A walking GIF works too. It walks in, gives the reminder and walks back out.</p>
+          <label class="field">Name <input type="text" maxlength="20" data-setting="buddyName"></label>
+          <label class="field toggle-field"><span>Play a soft chime</span><input type="checkbox" class="toggle" role="switch" data-setting="sound"></label>
+          <label class="field toggle-field"><span>Say hello when the app starts</span><input type="checkbox" class="toggle" role="switch" data-setting="greetOnStart"></label>
+          <label class="field">Popup stays for <input type="number" min="0" max="600" data-setting="popupSeconds"> seconds <span class="opt">(0 = until I click)</span></label>
+          <label class="field">Snooze for <input type="number" min="1" max="120" data-setting="snoozeMinutes"> minutes</label>
+          <button class="btn small ghost preview" data-preview="hello" type="button">Say hi</button>
+        </article>
+
+        <article class="card settings-card">
+          <h2>Schedule</h2>
+          <label class="field">Active hours from <input type="time" data-setting="activeHours.start"> to <input type="time" data-setting="activeHours.end"></label>
+          <p class="field-hint">Water, break, lunch and screen-time nudges only happen inside these hours. Special days can pop up any time.</p>
+          <label class="field">Default reminder time for special days <input type="time" data-setting="events.defaultTime"></label>
+          <label class="field toggle-field"><span>Start with Windows</span><input type="checkbox" class="toggle" role="switch" data-setting="launchAtLogin"></label>
+          <p class="field-hint">Your data stays on this computer:<br><code id="data-file"></code></p>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../shared/characters/walker.js"></script>
+<script src="../shared/characters/mochi.js"></script>
+<script src="../shared/characters/custom.js"></script>
+<script src="charts.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

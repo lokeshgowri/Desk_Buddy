@@ -1,0 +1,113 @@
+/* Hoodie buddy: walk cycle, talking mouth and mood poses. SVG lives in walker.js. */
+
+.walker { display: block; width: 100%; height: 100%; overflow: visible; }
+.walker .w-body { cursor: pointer; transform-origin: 88px 256px; }
+.walker .fx, .walker .w-shadow { pointer-events: none; }
+
+.walker .leg-l { transform-origin: 76px 182px; }
+.walker .leg-r { transform-origin: 100px 182px; }
+.walker .arm-l { transform-origin: 62px 116px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.walker .arm-r { transform-origin: 115px 116px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.walker .held { transform-origin: 121.5px 177px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.walker .head { transform-origin: 89px 92px; animation: w-head 3.6s ease-in-out infinite; }
+.walker .eyes-open { transform-origin: 100px 60px; animation: w-blink 4.4s infinite; }
+.walker .w-shadow { transform-origin: 88px 256px; }
+
+@keyframes w-head { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(2.5deg); } }
+@keyframes w-blink { 0%, 92%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } 96% { transform: scaleY(1); } }
+
+/* hidden until a mood asks */
+.walker .eyes-happy, .walker .eyes-sleepy, .walker .mouth-open, .walker .mouth-o,
+.walker .held, .walker .fx { display: none; }
+
+/* ---- walk cycle ---- */
+.walker.walking .leg-l { animation: w-swing-a .9s ease-in-out infinite; }
+.walker.walking .leg-r { animation: w-swing-b .9s ease-in-out infinite; }
+.walker.walking .arm-l { animation: w-arm-b .9s ease-in-out infinite; }
+.walker.walking .arm-r { animation: w-arm-a .9s ease-in-out infinite; }
+.walker.walking .w-body { animation: w-bob .45s ease-in-out infinite; }
+.walker.walking .head { animation: none; }
+.walker.walking .held, .walker.walking .fx { display: none !important; }
+.walker.walking .mouth-smile { display: inline !important; }
+.walker.walking .mouth-open, .walker.walking .mouth-o { display: none !important; }
+@keyframes w-swing-a { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } }
+@keyframes w-swing-b { 0%, 100% { transform: rotate(22deg); } 50% { transform: rotate(-22deg); } }
+@keyframes w-arm-a { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+@keyframes w-arm-b { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+@keyframes w-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* turn around to walk back out */
+.walker.facing-left { transform: scaleX(-1); }
+/* ...but keep the letters on the hoodie readable */
+.walker.facing-left .band-text { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
+
+/* ---- talking: the mouth opens and closes while the message types ---- */
+.walker.talking .mouth-open { display: inline; animation: w-talk .24s steps(1) infinite; }
+@keyframes w-talk { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ---- moods ---- */
+/* hello: wave */
+.walker[data-mood="hello"] .arm-r { animation: w-wave .8s ease-in-out infinite; }
+.walker[data-mood="hello"] .fx-sparkle { display: inline; }
+@keyframes w-wave { 0%, 100% { transform: rotate(-150deg); } 50% { transform: rotate(-170deg); } }
+
+/* water / lunch / notice: holding something up */
+.walker[data-mood="water"] .arm-r, .walker[data-mood="lunch"] .arm-r, .walker[data-mood="notice"] .arm-r { transform: rotate(-50deg); }
+.walker[data-mood="water"] .held, .walker[data-mood="lunch"] .held, .walker[data-mood="notice"] .held { transform: rotate(50deg) scale(1.45); }
+.walker[data-mood="water"] .held-water, .walker[data-mood="lunch"] .held-lunch, .walker[data-mood="notice"] .held-notice { display: inline; }
+.walker .water-wave { animation: w-slosh 1.5s linear infinite; }
+@keyframes w-slosh { from { transform: translateX(0); } to { transform: translateX(-16px); } }
+.walker[data-mood="lunch"] .eyes-open { display: none; }
+.walker[data-mood="lunch"] .eyes-happy { display: inline; }
+.walker[data-mood="notice"] .fx-sparkle { display: inline; }
+
+/* break: big slow stretch */
+.walker[data-mood="break"] .arm-l { animation: w-stretch-l 2.6s ease-in-out infinite; }
+.walker[data-mood="break"] .arm-r { animation: w-stretch-r 2.6s ease-in-out infinite; }
+.walker[data-mood="break"] .w-body { animation: w-tall 2.6s ease-in-out infinite; }
+.walker[data-mood="break"] .eyes-open { display: none; }
+.walker[data-mood="break"] .eyes-happy { display: inline; }
+@keyframes w-stretch-l { 0%, 100% { transform: rotate(10deg); } 45%, 62% { transform: rotate(160deg); } }
+@keyframes w-stretch-r { 0%, 100% { transform: rotate(-10deg); } 45%, 62% { transform: rotate(-160deg); } }
+@keyframes w-tall { 0%, 100% { transform: scale(1, 1); } 45%, 62% { transform: scale(.98, 1.03); } }
+
+/* celebrate & yay: arms up, little jumps */
+.walker[data-mood="celebrate"] .arm-l, .walker[data-mood="yay"] .arm-l { animation: w-cheer-l .7s ease-in-out infinite; }
+.walker[data-mood="celebrate"] .arm-r, .walker[data-mood="yay"] .arm-r { animation: w-cheer-r .7s ease-in-out infinite; }
+.walker[data-mood="celebrate"] .w-body, .walker[data-mood="yay"] .w-body { animation: w-jump .7s ease-in-out infinite; }
+.walker[data-mood="celebrate"] .w-shadow, .walker[data-mood="yay"] .w-shadow { animation: w-shadow .7s ease-in-out infinite; }
+.walker[data-mood="celebrate"] .eyes-open, .walker[data-mood="yay"] .eyes-open { display: none; }
+.walker[data-mood="celebrate"] .eyes-happy, .walker[data-mood="yay"] .eyes-happy,
+.walker[data-mood="celebrate"] .fx-sparkle, .walker[data-mood="yay"] .fx-sparkle { display: inline; }
+.walker[data-mood="celebrate"] .mouth-smile, .walker[data-mood="yay"] .mouth-smile { display: none; }
+.walker[data-mood="celebrate"] .mouth-open, .walker[data-mood="yay"] .mouth-open { display: inline; }
+@keyframes w-cheer-l { 0%, 100% { transform: rotate(140deg); } 50% { transform: rotate(165deg); } }
+@keyframes w-cheer-r { 0%, 100% { transform: rotate(-140deg); } 50% { transform: rotate(-165deg); } }
+@keyframes w-jump {
+  0%, 100% { transform: translateY(0) scale(1.02, .98); }
+  45% { transform: translateY(-12px) scale(.99, 1.02); }
+}
+@keyframes w-shadow { 0%, 100% { transform: scale(1); opacity: .2; } 45% { transform: scale(.8); opacity: .12; } }
+
+/* sleepy: heavy eyes, a yawn, floating z's */
+.walker[data-mood="sleepy"] .eyes-open, .walker[data-mood="sleepy"] .mouth-smile { display: none; }
+.walker[data-mood="sleepy"] .eyes-sleepy, .walker[data-mood="sleepy"] .mouth-o, .walker[data-mood="sleepy"] .fx-zzz { display: inline; }
+.walker[data-mood="sleepy"] .head { animation: w-doze 3.2s ease-in-out infinite; }
+@keyframes w-doze { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(9deg); } }
+.walker .z { animation: w-z 3s ease-in infinite; opacity: 0; }
+.walker .z2 { animation-delay: .8s; }
+.walker .z3 { animation-delay: 1.6s; }
+@keyframes w-z { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -12px); } }
+
+.walker .spark { transform-box: fill-box; transform-origin: center; animation: w-twinkle 1.6s ease-in-out infinite; }
+.walker .spark.k2 { animation-delay: -.5s; }
+.walker .spark.k3 { animation-delay: -1s; }
+@keyframes w-twinkle { 0%, 100% { transform: scale(.5) rotate(0); opacity: .4; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
+
+/* poke him: a little bounce */
+.walker.boing .w-body { animation: w-boing .5s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes w-boing { 0% { transform: scale(1, 1); } 35% { transform: scale(1.06, .93); } 70% { transform: scale(.97, 1.04); } 100% { transform: scale(1, 1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .walker *, .walker { animation: none !important; transition: none !important; }
+}

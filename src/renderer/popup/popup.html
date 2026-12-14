@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: file:">
+  <title>Desk Buddy</title>
+  <link rel="stylesheet" href="../../../node_modules/@fontsource/zen-maru-gothic/latin-500.css">
+  <link rel="stylesheet" href="../../../node_modules/@fontsource/zen-maru-gothic/latin-700.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="../shared/characters/walker.css">
+  <link rel="stylesheet" href="../shared/characters/mochi.css">
+  <link rel="stylesheet" href="../shared/characters/custom.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="scene" class="scene">
+    <div id="fx" class="fx-layer" aria-hidden="true"></div>
+
+    <div id="stage" class="stage"></div>
+
+    <section id="bubble" class="bubble hit" role="alertdialog" aria-labelledby="chip" aria-describedby="message">
+      <button id="close" class="close" type="button" aria-label="Close">&times;</button>
+      <div class="chip" id="chip"><span class="chip-dot"></span><span id="chip-text"></span></div>
+      <p id="message" class="message"></p>
+      <p id="note" class="note" hidden></p>
+      <div id="actions" class="actions"></div>
+      <div class="timer" id="timer"><span id="timerbar"></span></div>
+    </section>
+  </div>
+
+  <script src="../shared/characters/walker.js"></script>
+  <script src="../shared/characters/mochi.js"></script>
+  <script src="../shared/characters/custom.js"></script>
+  <script src="../shared/chime.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

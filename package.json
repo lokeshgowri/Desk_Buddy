@@ -1,0 +1,20 @@
+{
+  "name": "desk-buddy",
+  "productName": "Desk Buddy",
+  "version": "1.0.0",
+  "description": "A little desk buddy who walks onto your screen to remind you to drink water, take breaks, eat lunch and celebrate special days, and who keeps track of your screen time.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke",
+    "cutout": "%USERPROFILE%\\.desk-buddy\\venv\\Scripts\\python.exe tools/cutout.py"
+  },
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "dependencies": {
+    "@fontsource/zen-maru-gothic": "^5.3.2"
+  }
+}

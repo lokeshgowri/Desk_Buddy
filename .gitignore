@@ -1,0 +1,5 @@
+node_modules/
+.venv/
+smoke-output/
+*.log
+.env

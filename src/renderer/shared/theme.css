@@ -1,0 +1,48 @@
+/* Shared look: soft watercolor-storybook palette, rounded Japanese type. */
+
+:root {
+  --ink: #4a3a2f;          /* main text */
+  --ink-soft: #7a6656;     /* secondary text */
+  --ink-line: #5b4334;     /* hand-drawn outlines */
+  --paper: #fffaf0;
+  --paper-2: #f6efe0;
+  --page: #f3ecdc;
+  --line: #e4d6bd;
+  --grid: #ebe1cf;
+
+  --leaf: #8cc37a;  --leaf-deep: #4e7d46; --leaf-soft: #e3f1d6;
+  --sky: #a9d8f2;   --sky-deep: #3d7fa6;  --sky-soft: #e4f3fc;
+  --sun: #f7cf8a;   --sun-deep: #b0742a;  --sun-soft: #fdf0d8;
+  --blush: #f6b8c2; --blush-deep: #b85a6b; --blush-soft: #fde8ec;
+  --lilac: #cbc2f0; --lilac-deep: #6a5fb0; --lilac-soft: #efecfb;
+  --dusk: #b9c4e6;  --dusk-deep: #55638f; --dusk-soft: #e9edf8;
+
+  --font: 'Zen Maru Gothic', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --radius: 18px;
+  --shadow: 0 10px 30px rgba(74, 58, 47, .12), 0 2px 0 rgba(91, 67, 52, .08);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body { font-family: var(--font); color: var(--ink); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Storybook button: pastel fill, ink outline, chunky "pressable" shadow. */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 999px;
+  border: 2px solid var(--ink-line); background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink-line);
+  font-weight: 700; font-size: 14px; line-height: 1.2; cursor: pointer;
+  transition: transform .08s ease, box-shadow .08s ease, background-color .15s;
+  white-space: nowrap;
+}
+.btn:hover { background: #fff; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink-line); }
+.btn:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: 2px; }
+.btn.primary { background: var(--leaf); }
+.btn.small { padding: 5px 12px; font-size: 13px; box-shadow: 0 2px 0 var(--ink-line); }
+.btn.ghost { border-color: var(--line); box-shadow: 0 2px 0 var(--line); color: var(--ink-soft); }
+.btn:disabled { opacity: .55; cursor: default; transform: none; }

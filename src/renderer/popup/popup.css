@@ -1,0 +1,132 @@
+/* The popup window sits in the bottom-left corner of the screen.
+   The character walks in from the left edge, talks, then walks back out. */
+
+html, body {
+  margin: 0; height: 100%;
+  background: transparent; overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+}
+
+.scene { position: relative; width: 100%; height: 100%; }
+
+/* ---- type accents ---- */
+.scene { --accent: var(--leaf); --accent-soft: var(--leaf-soft); --accent-deep: var(--leaf-deep); }
+.scene[data-type="water"]       { --accent: var(--sky);   --accent-soft: var(--sky-soft);   --accent-deep: var(--sky-deep); }
+.scene[data-type="lunch"]       { --accent: var(--sun);   --accent-soft: var(--sun-soft);   --accent-deep: var(--sun-deep); }
+.scene[data-type="event"]       { --accent: var(--blush); --accent-soft: var(--blush-soft); --accent-deep: var(--blush-deep); }
+.scene[data-type="eventSoon"]   { --accent: var(--lilac); --accent-soft: var(--lilac-soft); --accent-deep: var(--lilac-deep); }
+.scene[data-type="screenLimit"] { --accent: var(--dusk);  --accent-soft: var(--dusk-soft);  --accent-deep: var(--dusk-deep); }
+
+/* ---- the character ---- */
+.stage {
+  position: absolute; left: 6px; bottom: 0;
+  width: 200px; height: 270px;
+  transform: translateX(-280px);
+}
+.scene[data-character="mochi"] .stage { width: 190px; height: 190px; }
+.stage .mochi .ground { display: none; }
+
+/* ---- speech bubble, to the right of the character's head ---- */
+.bubble {
+  position: absolute; left: 166px; bottom: 196px;
+  width: 310px;
+  padding: 14px 18px 16px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .95), transparent 45%),
+    radial-gradient(circle at 85% 95%, var(--accent-soft), transparent 60%),
+    var(--paper);
+  border: 2.5px solid var(--ink-line);
+  border-radius: 26px;
+  box-shadow: 0 12px 28px rgba(60, 45, 30, .22), 0 3px 0 rgba(91, 67, 52, .25);
+  opacity: 0;
+  transform: scale(.3);
+  transform-origin: 0% 85%;
+  pointer-events: none;
+}
+.scene.arrived:not(.leave) .bubble { pointer-events: auto; }
+.scene[data-character="mochi"] .bubble { left: 176px; bottom: 118px; }
+
+/* the tail points left, to the character */
+.bubble::after {
+  content: ''; position: absolute; left: -12.5px; bottom: 22px;
+  width: 20px; height: 20px;
+  background: var(--paper);
+  border-left: 2.5px solid var(--ink-line); border-bottom: 2.5px solid var(--ink-line);
+  border-bottom-left-radius: 5px;
+  transform: rotate(45deg) skew(8deg, 8deg);
+}
+
+.close {
+  position: absolute; top: 8px; right: 10px;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--ink-soft);
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.close:hover { background: var(--paper-2); color: var(--ink); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 3px 11px 3px 8px; border-radius: 999px;
+  background: var(--accent-soft); border: 1.5px solid var(--accent);
+  font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--ink);
+}
+.chip-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 1.5px solid var(--accent-deep); }
+
+.message {
+  margin: 10px 4px 0 0; min-height: 2.9em;
+  font-size: 16.5px; font-weight: 500; line-height: 1.5;
+}
+.message.reply { color: var(--accent-deep); font-weight: 700; }
+.note { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-soft); font-style: italic; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions .btn.primary { background: var(--accent); }
+
+.timer { position: absolute; left: 22px; right: 22px; bottom: 7px; height: 3px; border-radius: 3px; background: var(--paper-2); overflow: hidden; }
+.timer span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+
+/* ---- choreography: walk in -> talk -> walk out ---- */
+.scene.walk-in .stage { animation: walk-in var(--walk-in, 2s) cubic-bezier(.3, .1, .45, 1) forwards; }
+.scene.arrived .stage { transform: translateX(0); }
+.scene.arrived .bubble { animation: bubble-in .5s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+.scene.leave .bubble { animation: bubble-out .22s ease-in forwards; }
+.scene.walk-out .stage { animation: walk-out var(--walk-out, 1.9s) cubic-bezier(.5, 0, .8, 1) forwards; }
+
+@keyframes walk-in { from { transform: translateX(-280px); } to { transform: translateX(0); } }
+@keyframes walk-out { from { transform: translateX(0); } to { transform: translateX(-300px); } }
+@keyframes bubble-in {
+  0% { opacity: 0; transform: scale(.3) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes bubble-out {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.4); }
+}
+
+/* ---- leaves & confetti ---- */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.leaf {
+  position: absolute; width: 14px; height: 9px;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #c2e5a0, #6fa35f);
+  opacity: 0;
+  animation: leaf-fly var(--dur, 2.2s) ease-out var(--delay, 0s) forwards;
+}
+@keyframes leaf-fly {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+}
+.confetti {
+  position: absolute; top: -16px; width: 8px; height: 12px; border-radius: 2px;
+  animation: confetti-fall var(--dur, 3s) cubic-bezier(.3, .6, .6, 1) var(--delay, 0s) forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--dx), 460px) rotate(var(--rot)); opacity: .9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene.walk-in .stage, .scene.walk-out .stage, .scene.arrived .bubble { animation-duration: .01s; }
+  .leaf, .confetti { display: none; }
+}
