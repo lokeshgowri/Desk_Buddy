@@ -1,5 +1,6 @@
-/* "My own picture": a photo cut-out or GIF can't move its legs, so walking is a
-   natural step-bob and sway; moods are small body reactions. */
+/* "My own picture": the photo walks like a cut-out puppet. Its legs swing from
+   the hip (a darker copy swings opposite as the far leg) while the body rises a
+   little over each step: walking, not hopping. Moods are small body reactions. */
 
 .cutout { display: block; width: 100%; height: 100%; overflow: visible; }
 .cutout .c-body { cursor: pointer; transform-origin: 100px 256px; }
@@ -8,8 +9,17 @@
 .cutout .spark { transform-box: fill-box; transform-origin: center; animation: c-twinkle 1.6s ease-in-out infinite; }
 .cutout .spark.k2 { animation-delay: -.6s; }
 
-.cutout.walking .c-body { animation: c-step .45s ease-in-out infinite; }
-.cutout.walking .c-shadow { animation: c-shadow .45s ease-in-out infinite; }
+/* legs pivot at the hip line set in custom.js (about x 104, y 153) */
+.cutout .c-leg { transform-origin: 104px 153px; display: none; }
+.cutout.walking .c-leg { display: inline; }
+.cutout.walking .c-leg-still { display: none; }
+.cutout .c-leg-far { filter: brightness(.55); }
+/* one stride = .7s: the legs scissor forward and back, the body is lowest when
+   both feet are down (legs furthest apart) and highest as they pass each other */
+.cutout.walking .c-leg-near { animation: c-leg .7s ease-in-out infinite; }
+.cutout.walking .c-leg-far { animation: c-leg .7s ease-in-out infinite -.35s; }
+.cutout.walking .c-body { animation: c-stride .35s ease-in-out infinite; }
+.cutout.walking .c-shadow { animation: c-shadow .35s ease-in-out infinite; }
 /* Never mirror the photo: the face and the hoodie text stay exactly as photographed. */
 .cutout.facing-left { transform: none; }
 
@@ -24,8 +34,9 @@
 .cutout.talking .c-body { animation: c-talk .5s ease-in-out infinite; }
 .cutout.boing .c-body { animation: c-boing .5s cubic-bezier(.34, 1.56, .64, 1); }
 
-@keyframes c-step { 0%, 100% { transform: translateY(0) rotate(-1.6deg); } 50% { transform: translateY(-6px) rotate(1.6deg); } }
-@keyframes c-shadow { 0%, 100% { transform: scale(1); } 50% { transform: scale(.9); } }
+@keyframes c-leg { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+@keyframes c-stride { 0%, 100% { transform: translateY(1.5px); } 50% { transform: translateY(-1.5px); } }
+@keyframes c-shadow { 0%, 100% { transform: scale(1); } 50% { transform: scale(.95); } }
 @keyframes c-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.008, .992); } }
 @keyframes c-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
 @keyframes c-jump { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-14px); } }
