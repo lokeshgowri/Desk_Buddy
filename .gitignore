@@ -5,3 +5,4 @@ smoke-output/
 .env
 dev/
 .claude/
+build/

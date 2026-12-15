@@ -47,6 +47,20 @@ The dashboard opens and your buddy walks in to say hello. Closing the window
 keeps Desk Buddy running in the tray (the icon near the clock). To stop it,
 choose **Quit** from the tray icon's menu.
 
+## Desktop shortcuts to start and stop
+
+```powershell
+npm run shortcuts
+```
+
+This puts two shortcuts on your desktop:
+
+- **Desk Buddy** starts the app. If it's already running, it opens the dashboard
+  instead of starting a second copy.
+- **Stop Desk Buddy** quits the app, saving today's stats first.
+
+Run it again if you move the project folder, so the shortcuts point to the new place.
+
 ## Start automatically with Windows
 
 In the dashboard, open **Settings** and turn on **Start with Windows**.
@@ -97,6 +111,7 @@ onnxruntime (used by rembg) can't load its DLLs from very long folder paths.
 | `npm start` | Run Desk Buddy |
 | `npm run smoke -- --smoke-out=<folder>` | Self-test: opens every screen and popup, saves screenshots to the folder, then quits. Uses a throwaway data folder, so your real stats are untouched. |
 | `npm run cutout -- <photo> [out.png]` | Cut a person out of a photo (needs the optional background remover) |
+| `npm run shortcuts` | Put **Desk Buddy** and **Stop Desk Buddy** shortcuts on the desktop |
 | `node tools/enable-autostart.js` | Turn on Start with Windows without opening the app |
 
 ## Where your data is kept
@@ -125,6 +140,7 @@ src/
 tools/
   cutout.py            background removal with rembg
   enable-autostart.js  turn on Start with Windows
+  make-shortcuts.js    desktop shortcuts to start and stop
 ```
 
 ## Troubleshooting

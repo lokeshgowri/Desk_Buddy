@@ -34,8 +34,14 @@ if (SMOKE) {
 
 app.setAppUserModelId('com.deskbuddy.app');
 
-if (!SMOKE && !app.requestSingleInstanceLock()) {
-  app.quit();
+// `--quit` (used by the "Stop Desk Buddy" shortcut) asks the running copy to
+// quit cleanly, saving today's stats first, then exits itself.
+const QUIT = process.argv.includes('--quit');
+
+if (!SMOKE && !app.requestSingleInstanceLock({ quit: QUIT })) {
+  app.quit(); // another copy is running: it got our message
+} else if (QUIT) {
+  app.quit(); // nothing was running, so nothing to stop
 } else {
   app.whenReady().then(start);
 }
@@ -134,7 +140,11 @@ function start() {
   scheduler.start();
   applyLoginItem();
 
-  app.on('second-instance', () => dashboard.open());
+  // Started again: open the dashboard, or quit if it was the Stop shortcut.
+  app.on('second-instance', (_e, argv, _cwd, data) => {
+    if ((data && data.quit) || argv.includes('--quit')) app.quit();
+    else dashboard.open();
+  });
   app.on('window-all-closed', () => {
     /* keep running in the tray */
   });
